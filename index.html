@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Treinos de cada dia, última carga e tempo de descanso.">
+<meta name="theme-color" content="#15191d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ficha">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Minha Ficha de Treino</title>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+/* Layout: the week is a loaded barbell; below it the day's plate floods the header. Loads are drawn as plates.
+   Type: one family at three widths. Expanded black = cast-plate lettering, condensed black = numbers, normal = text. */
+:root {
+  --bg: #dfe6e9; --surface: #f8fbfb; --ink: #15191d; --muted: #485660; --line: #afbdc5; --danger: #a51420;
+  --rack: #15191d; --on-rack: #f2f6f7; --rack-muted: #b5c1c8; --steel: #8e9ca6; --rubber: #4a555e;
+  --red: #cf1f2e; --blue: #1657b8; --yellow: #f4c20d; --green: #0c7743; --white: #f6f8f8; --chrome: #b9c5cd;
+  --d1: var(--red); --d2: var(--blue); --d3: var(--yellow); --d4: var(--green); --d5: var(--white); --d6: var(--rubber); --d0: var(--chrome);
+  --light: #ffffff; --dark: #15191d;
+  --o1: var(--light); --o2: var(--light); --o3: var(--dark); --o4: var(--light); --o5: var(--dark); --o6: var(--light); --o0: var(--dark);
+  --body: "Archivo", "Arial", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #20272c; --surface: #2c353c; --ink: #f0f5f6; --muted: #b4c1c9; --line: #52616b; --danger: #ffa09d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #20272c; --surface: #2c353c; --ink: #f0f5f6; --muted: #b4c1c9; --line: #52616b; --danger: #ffa09d; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 450 16px/1.4 var(--body); -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--rack); z-index: 10; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(30px, 8.8vw, 44px); font-weight: 900; font-stretch: 118%; line-height: .98; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
+h2 { font-size: 20px; font-weight: 850; font-stretch: 112%; line-height: 1.1; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.band :focus-visible, .dock :focus-visible { outline-color: var(--on-rack); }
+.hero :focus-visible { outline-color: var(--on-day); }
+
+.gutter { max-width: 620px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { padding-bottom: 170px; }
+.content { display: grid; gap: 18px; padding-block: 18px; }
+.content > * { min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.num { font-variant-numeric: tabular-nums; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.note { border-block: 2px solid var(--ink); padding-block: 12px; display: grid; gap: 10px; justify-items: start; }
+.error { color: var(--danger); font-weight: 650; }
+
+/* Week barbell */
+.band { background: var(--rack); color: var(--on-rack); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.band .title { padding-block: 34px 26px; display: grid; gap: 8px; }
+.band .title p { color: var(--rack-muted); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; padding-block: 8px 6px; }
+.week::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: 29px; height: 6px; background: var(--steel); }
+.weekwrap { overflow: hidden; }
+.week button { position: relative; border: 0; padding: 0; min-height: 68px; background: none; color: var(--rack-muted); font-size: 13px; font-weight: 600; display: grid; grid-template-rows: 48px 20px; place-items: center; }
+.disc { width: 32px; height: 32px; border-radius: 50%; border: 4px solid var(--plate); background: radial-gradient(circle, var(--steel) 0 4px, var(--rack) 4.5px); }
+.has .disc { background: radial-gradient(circle, var(--steel) 0 4px, var(--plate) 4.5px); }
+.week [aria-pressed="true"] { color: var(--on-rack); font-weight: 850; }
+.week [aria-pressed="true"] .disc { width: 46px; height: 46px; }
+.week .today span:last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* Day plate */
+.hero { color: var(--on-day); overflow: hidden;
+  --groove: color-mix(in srgb, var(--on-day) 20%, transparent);
+  background: radial-gradient(circle at calc(100% - 8px) 50%, var(--rack) 0 25px, var(--steel) 25.5px 34px, transparent 34.5px 82px, var(--groove) 82.5px 86px, transparent 86.5px 150px, var(--groove) 150.5px 153px, transparent 153.5px), var(--day); }
+.hero .gutter { min-height: 128px; padding-block: 14px 6px; display: grid; gap: 10px; align-content: space-between; }
+.hero h1 { max-width: calc(100% - 54px); }
+.hero-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding-right: 54px; font-weight: 650; }
+.hero button { border: 0; background: none; min-height: 44px; padding: 0; font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.btn { min-height: 48px; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 3px; background: transparent; font-weight: 700; }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.wide { width: 100%; min-height: 62px; font-size: 19px; font-weight: 850; font-stretch: 112%; }
+.btn.link { border-color: transparent; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
+.btn.link.remove { color: var(--danger); font-size: 14px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+/* Exercises */
+.list { display: grid; margin-top: -18px; }
+.exercise { border-bottom: 1px solid var(--line); min-width: 0; }
+.exercise.open { background: var(--surface); border: 0; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.summary { width: 100%; border: 0; background: none; text-align: left; padding: 15px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.summary strong { display: block; font-size: 18px; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }
+.open > .summary strong { font-size: 21px; font-weight: 850; font-stretch: 108%; }
+.dots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 7px; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); }
+.dots i.on { background: var(--ink); }
+.dots span { margin-left: 4px; }
+.load { text-align: right; }
+.load b { display: block; font-size: 29px; line-height: 1; font-weight: 850; font-stretch: 70%; white-space: nowrap; }
+.load b.none { font-size: 18px; font-stretch: 85%; font-weight: 650; }
+.panel { padding-bottom: 18px; display: grid; gap: 10px; }
+.panel > * { min-width: 0; }
+.sets { list-style: none; margin: 0; padding: 0; }
+.sets li { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; align-items: center; gap: 8px; border-top: 1px solid var(--line); min-height: 48px; }
+.sets b { font-weight: 750; }
+
+/* A load, drawn with competition plates (25 to 0.5 kg) */
+.rack { position: relative; height: 84px; background: var(--rack); display: flex; align-items: center; gap: 2px; padding-inline: 34px 18px; overflow: hidden; }
+.rack::before { content: ""; position: absolute; inset: 50% 0 auto; height: 12px; margin-top: -6px; background: var(--steel); }
+.rack::after { content: ""; position: absolute; left: 20px; top: 50%; width: 12px; height: 38px; margin-top: -19px; background: var(--chrome); border-radius: 2px; }
+.rack i { position: relative; flex: 0 1 var(--w); height: var(--h); min-width: 1px; background: var(--p); border-radius: 3px; box-shadow: inset -2px 0 0 rgb(0 0 0 / .2); }
+.p25 { --w: 25px; --h: 84%; --p: var(--red); } .p20 { --w: 21px; --h: 84%; --p: var(--blue); }
+.p15 { --w: 17px; --h: 84%; --p: var(--yellow); } .p10 { --w: 13px; --h: 84%; --p: var(--green); }
+.p5 { --w: 11px; --h: 54%; --p: var(--white); } .p2-5 { --w: 10px; --h: 48%; --p: var(--red); }
+.p2 { --w: 9px; --h: 44%; --p: var(--blue); } .p1-5 { --w: 8px; --h: 40%; --p: var(--yellow); }
+.p1 { --w: 7px; --h: 36%; --p: var(--green); } .p0-5 { --w: 6px; --h: 32%; --p: var(--white); }
+.rack.mini { height: 52px; margin-bottom: 14px; }
+.rack.mini::before { height: 6px; margin-top: -3px; } .rack.mini::after { height: 22px; margin-top: -11px; }
+@keyframes slide-on { from { transform: translateX(46px); } }
+.rack.moved i:last-child { animation: slide-on .22s cubic-bezier(.2, .8, .3, 1); }
+
+.field { display: grid; gap: 5px; min-width: 0; }
+.field > label { font-size: 14px; font-weight: 600; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 60px minmax(0, 1fr) 60px; align-items: center; }
+.stepper button { border: 2px solid var(--ink); border-radius: 50%; width: 56px; height: 56px; background: none; font-size: 27px; line-height: 1; padding: 0; justify-self: center; }
+.stepper input { width: 100%; min-width: 0; border: 0; background: none; text-align: center; font-size: 76px; line-height: 1; height: 76px; font-weight: 900; font-stretch: 66%; padding: 0; font-variant-numeric: tabular-nums; }
+.stepper.reps { margin-top: -16px; }
+.stepper.reps input { font-size: 46px; height: 56px; }
+.input { width: 100%; min-width: 0; min-height: 48px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 3px; background: var(--surface); font-size: 16px; }
+.input:focus { border-color: var(--ink); }
+
+.edit { display: grid; gap: 12px; padding-block: 18px; border-top: 2px solid var(--ink); min-width: 0; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.editlist { display: grid; }
+
+/* History */
+.entry { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: start; border-top: 2px solid var(--ink); padding-top: 14px; }
+.date { background: var(--day); color: var(--on-day); display: grid; justify-items: center; padding: 8px 2px; border-radius: 3px; font-size: 14px; font-weight: 650; }
+.date b { font-size: 42px; line-height: .95; font-weight: 900; font-stretch: 66%; }
+.groups { display: grid; gap: 14px; min-width: 0; }
+.group { display: grid; gap: 4px; min-width: 0; }
+.groups .sets li { grid-template-columns: 62px minmax(0, 1fr) auto; }
+
+/* Dock and rest plate */
+.dock { position: fixed; inset: auto 0 0; z-index: 20; background: var(--rack); color: var(--on-rack); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.toast { background: var(--chrome); color: var(--dark); }
+.toast .gutter { display: flex; align-items: center; justify-content: space-between; min-height: 52px; gap: 12px; }
+.toast button { min-height: 44px; border: 0; background: none; font-weight: 750; text-decoration: underline; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabs button { min-height: 60px; border: 0; background: none; color: var(--rack-muted); font-weight: 600; }
+.tabs button[aria-current="page"] { color: var(--on-rack); font-weight: 850; font-stretch: 110%; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+.timer { background: var(--rack); border-bottom: 1px solid var(--rubber); --ring: var(--yellow); }
+.timer.over { --ring: var(--green); }
+.timer .gutter { display: grid; grid-template: "ring clock acts" auto "ring name acts" auto / 52px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding-block: 10px; }
+.ring { grid-area: ring; aspect-ratio: 1; width: 52px; max-width: 100%; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--rack) 0 58%, transparent 58.5% 78%, rgb(0 0 0 / .25) 78.5% 81%, transparent 81.5%), conic-gradient(var(--ring) calc(var(--left, 1) * 1turn), var(--rubber) 0); }
+.clock { grid-area: clock; font-size: 36px; line-height: 1; font-weight: 900; font-stretch: 70%; font-variant-numeric: tabular-nums; }
+.timer.over .clock { font-size: 20px; }
+.timer p { grid-area: name; font-size: 14px; color: var(--rack-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts { grid-area: acts; display: flex; gap: 6px; }
+.acts button { min-width: 48px; min-height: 48px; padding: 4px 8px; border: 2px solid var(--steel); border-radius: 3px; background: none; font-weight: 700; }
+#t-min { display: none; }
+.timer.big { position: fixed; inset: 0; z-index: 2; border: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); overflow-y: auto; }
+.timer.big .gutter { min-height: 100%; grid-template: "name" auto "dial" 1fr "acts" auto "min" auto / minmax(0, 1fr); justify-items: center; row-gap: 18px; padding-block: 26px 18px; }
+.timer.big .ring { grid-area: dial; width: min(100%, 58vh, 430px); cursor: default; }
+.timer.big .clock { grid-area: dial; font-size: clamp(62px, 23vw, 108px); pointer-events: none; text-align: center; }
+.timer.big.over .clock { font-size: clamp(30px, 10vw, 46px); max-width: 4.5em; font-stretch: 100%; }
+.timer.big p { font-size: 19px; font-weight: 650; color: var(--on-rack); white-space: normal; text-align: center; text-wrap: balance; }
+.timer.big .acts button { min-width: 88px; min-height: 60px; font-size: 18px; }
+.timer.big #t-min { display: block; grid-area: min; min-height: 48px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+<script>
+window.FICHA_APP = {"examples":{"d1":{"name":"Peito e tríceps","exercises":[{"id":"p1","name":"Supino reto","sets":4,"reps":"8-12","rest":90},{"id":"p2","name":"Supino inclinado com halteres","sets":3,"reps":"10","rest":90},{"id":"p3","name":"Tríceps na polia","sets":3,"reps":"12","rest":60}]},"d3":{"name":"Costas e bíceps","exercises":[{"id":"c1","name":"Puxada frontal","sets":4,"reps":"8-12","rest":90},{"id":"c2","name":"Remada baixa","sets":3,"reps":"10","rest":90},{"id":"c3","name":"Rosca direta","sets":3,"reps":"12","rest":60}]},"d5":{"name":"Pernas","exercises":[{"id":"l1","name":"Agachamento livre","sets":4,"reps":"8-10","rest":120},{"id":"l2","name":"Leg press","sets":3,"reps":"12","rest":90},{"id":"l3","name":"Mesa flexora","sets":3,"reps":"12","rest":60}]}}};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</head>
+<body>
+
+
+<main id="app">
+  <div class="band"><div class="gutter title"><h1>Minha ficha de treino</h1><p>Exercícios do dia, última carga e descanso. Carregando seus treinos…</p></div></div>
+</main>
+
+<div class="dock">
+  <div class="toast" id="toast" role="status" hidden><div class="gutter"><span id="toast-text"></span><button id="toast-undo" data-act="undo">Desfazer</button></div></div>
+  <section class="timer" id="timer" aria-label="Descanso" hidden>
+    <div class="gutter">
+      <button class="ring" id="t-max" data-act="size" data-v="1" aria-label="Ampliar cronômetro"></button>
+      <div class="clock" id="clock" role="timer">0:00</div>
+      <p id="timer-name"></p>
+      <div class="acts">
+        <button id="t-minus" data-act="adjust" data-v="-15" aria-label="Tirar 15 segundos">−15</button>
+        <button id="t-plus" data-act="adjust" data-v="15" aria-label="Somar 15 segundos">+15</button>
+        <button id="t-stop" data-act="stop">Pular</button>
+      </div>
+      <button id="t-min" data-act="size" data-v="">Voltar ao treino</button>
+    </div>
+  </section>
+  <nav class="gutter tabs" id="nav" aria-label="Telas">
+    <button id="tab-treino" data-act="tab" data-v="treino" aria-current="page">Treino</button>
+    <button id="tab-cargas" data-act="tab" data-v="cargas">Cargas</button>
+    <button id="tab-historico" data-act="tab" data-v="historico">Histórico</button>
+  </nav>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  document.documentElement.lang = "pt-BR";
+  // Set only by the installable build (see build.js); null in the claude.ai version.
+  const APP = window.FICHA_APP || null;
+  const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  const SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const ORDER = [1, 2, 3, 4, 5, 6, 0];
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const pad = n => String(n).padStart(2, "0");
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const asDate = s => new Date(s + "T12:00:00");
+  const shortDate = s => asDate(s).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  const longDate = s => asDate(s).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const number = v => Number(String(v).trim().replace(",", "."));
+  const decimal = n => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2, useGrouping: false });
+  const kg = n => n > 0 ? decimal(n) + " kg" : "Sem carga";
+  const setText = s => `${kg(s.kg)} × ${s.reps}`;
+  const mmss = n => `${Math.floor(n / 60)}:${pad(n % 60)}`;
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const erase = k => { try { localStorage.removeItem(k); } catch { /* storage unavailable */ } };
+
+  /* ---------- Data: every day and set has an edit time (u); the newest edit wins. ---------- */
+  let plan = { days: {} };
+  let sessions = {};
+  const dirty = new Set();
+  let storeKey = null, base = null, localOnly = false, hasMirror = false;
+  let planReady = false, sessionsReady = false, slow = false, saveError = "", flushing = false, retryTimer;
+
+  function mergeItems(a = {}, b = {}) {
+    const out = { ...a };
+    for (const [id, item] of Object.entries(b)) if (!out[id] || (item.u || 0) > (out[id].u || 0)) out[id] = item;
+    return out;
+  }
+  const mergePlan = (a, b) => ({ days: mergeItems(a.days, b.days) });
+  const mergeSession = (a, b) => a ? { ...b, ...a, sets: mergeItems(b.sets, a.sets) } : b;
+  function absorb(m) {
+    if (!m) return;
+    plan = mergePlan(plan, m.plan || {});
+    for (const [d, s] of Object.entries(m.sessions || {})) sessions[d] = mergeSession(sessions[d], s);
+    (m.dirty || []).forEach(x => dirty.add(x));
+    hasMirror = true;
+  }
+  function mirror() {
+    if (!storeKey) return false;
+    return write(storeKey, { plan, sessions, dirty: [...dirty] });
+  }
+  function changed(id) {
+    dirty.add(id);
+    const kept = mirror();
+    if (localOnly) saveError = kept ? "" : "Este navegador não deixou salvar. Se você fechar a página, perde as mudanças.";
+    flush();
+  }
+  async function flush() {
+    if (!base || !planReady || !sessionsReady || flushing) return;
+    flushing = true;
+    clearTimeout(retryTimer);
+    const hadError = saveError;
+    while (dirty.size) {
+      const id = dirty.values().next().value;
+      dirty.delete(id);
+      try {
+        if (id === "plan") await base.doc("plan").set(JSON.parse(JSON.stringify(plan)));
+        else await base.doc("log").collection("sessions").doc(id).set(JSON.parse(JSON.stringify(sessions[id])));
+        saveError = "";
+        mirror();
+      } catch (e) {
+        dirty.add(id);
+        mirror();
+        if (e?.code === "quota_exceeded") saveError = "O espaço na nuvem acabou. As mudanças novas estão só neste aparelho.";
+        else if (["invalid_argument", "revoked", "not_granted", "capability_disabled", "capability_removed"].includes(e?.code)) saveError = "Esta conta não pode salvar na nuvem. As mudanças estão só neste aparelho.";
+        else {
+          saveError = "Ainda não foi salvo na nuvem. Vamos tentar de novo quando houver conexão.";
+          retryTimer = setTimeout(flush, 15000);
+        }
+        break;
+      }
+    }
+    flushing = false;
+    if (hadError !== saveError) softRender();
+  }
+
+  /* ---------- Queries ---------- */
+  const day = wd => plan.days["d" + wd] || { name: "", exercises: [] };
+  const live = date => Object.entries(sessions[date]?.sets || {}).filter(([, s]) => !s.del).map(([id, s]) => ({ id, ...s })).sort((a, b) => a.t - b.t);
+  const todaySets = key => live(today()).filter(s => s.key === key);
+  const dates = () => Object.keys(sessions).filter(d => live(d).length).sort().reverse();
+  const top = sets => sets.reduce((a, b) => b.kg > a.kg ? b : a);
+  function previous(key) {
+    const now = today();
+    for (const d of dates()) {
+      if (d >= now) continue;
+      const sets = live(d).filter(s => s.key === key);
+      if (sets.length) return { date: d, sets };
+    }
+    return null;
+  }
+
+  /* ---------- Interface state ---------- */
+  let tab = "treino", selected = new Date().getDay(), openKey, editing = null, formError = "", confirmClear = false, openLoad = null, undoSet = null, toastTimer;
+  const drafts = new Map();
+  let renderPending = false;
+
+  function draftFor(ex) {
+    const key = slug(ex.name);
+    if (drafts.has(key)) return drafts.get(key);
+    const latest = todaySets(key).at(-1) || previous(key)?.sets[0];
+    return { kg: latest ? decimal(latest.kg) : "", reps: String(latest?.reps || parseInt(ex.reps, 10) || "") };
+  }
+  function softRender() {
+    if (document.activeElement?.matches("input")) renderPending = true;
+    else render();
+  }
+  function render() {
+    renderPending = false;
+    const focus = document.activeElement?.id;
+    for (const t of ["treino", "cargas", "historico"]) {
+      if (t === tab) $("tab-" + t).setAttribute("aria-current", "page"); else $("tab-" + t).removeAttribute("aria-current");
+    }
+    app.innerHTML = tab === "treino" ? (editing ? editView() : trainView()) : tab === "cargas" ? loadsView() : historyView();
+    if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
+  }
+  function status() {
+    const waiting = !localOnly && !(planReady && sessionsReady);
+    const msg = saveError || (localOnly && !APP ? "Não foi possível conectar à nuvem. Suas mudanças ficam só neste aparelho." :
+      slow && waiting ? "A conexão está demorando. Os dados podem estar desatualizados." : "");
+    return msg ? `<p class="note small" role="status">${esc(msg)}</p>` : "";
+  }
+  const canEdit = () => localOnly || hasMirror || planReady;
+  const page = (top, body) => `${top}<div class="gutter content">${status()}${body}</div>`;
+  const titleBand = (title, text) => `<div class="band"><div class="gutter title"><h1>${title}</h1><p>${text}</p></div></div>`;
+  const dayColor = wd => `style="--day:var(--d${wd});--on-day:var(--o${wd})"`;
+
+  /* Splits a load into competition plates, heaviest first. */
+  const PLATES = [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1, 0.5];
+  function plates(load) {
+    const list = [];
+    let rest = load > 0 && load <= 2000 ? Math.round(load * 100) : 0;
+    for (const p of PLATES) while (rest >= p * 100) { list.push(p); rest -= p * 100; }
+    const groups = PLATES.filter(p => list.includes(p)).map(p => { const n = list.filter(x => x === p).length; return (n > 1 ? n + " × " : "") + decimal(p); });
+    if (rest > 0) groups.push(decimal(rest / 100));
+    return { html: list.map(p => `<i class="p${String(p).replace(".", "-")}"></i>`).join(""), text: groups.join(" + ") };
+  }
+  const rackText = p => p.text ? `Carga total: ${p.text}` : "Sem carga na barra";
+  const rackHtml = (load, cls = "", id = "") => { const p = plates(load); return `<div class="rack ${cls}" ${id ? `id="${id}"` : ""} role="img" aria-label="${rackText(p)}">${p.html}</div>`; };
+  function updateRack(key) {
+    const rack = $("rack-" + key), input = $("kg-" + key);
+    if (!rack || !input) return;
+    const p = plates(number(input.value));
+    rack.innerHTML = p.html;
+    rack.setAttribute("aria-label", rackText(p));
+    rack.classList.add("moved");
+    $("sum-of-" + key).textContent = rackText(p);
+  }
+
+  function weekStrip() {
+    const now = new Date().getDay();
+    return `<div class="band"><div class="weekwrap"><div class="gutter"><div class="week" role="group" aria-label="Dia da semana">${ORDER.map(d =>
+      `<button id="wd-${d}" data-act="day" data-v="${d}" style="--plate:var(--d${d})" aria-pressed="${d === selected}" aria-label="${DAYS[d]}${d === now ? ", hoje" : ""}${day(d).exercises.length ? ", com treino" : ", sem treino"}" class="${day(d).exercises.length ? "has" : ""} ${d === now ? "today" : ""}"><span class="disc"></span><span>${SHORT[d]}</span></button>`).join("")}</div></div></div></div>`;
+  }
+
+  function installNote() {
+    if (!APP || installed() || read("ficha-install-hidden")) return "";
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const how = installEvent ? "Instale para abrir pelo ícone e em tela cheia." :
+      ios ? "No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Faça isso antes de registrar treinos, porque o app instalado guarda os dados separados do Safari." :
+      "Abra o menu do navegador e toque em Instalar app ou Adicionar à tela inicial.";
+    return `<div class="note"><h2>Instale no celular</h2><p>${how}</p><div class="row">
+      ${installEvent ? '<button class="btn primary" id="install" data-act="install">Instalar</button>' : ""}
+      <button class="btn link" id="hide-install" data-act="hide-install">Agora não</button></div></div>`;
+  }
+
+  function trainView() {
+    const d = day(selected), isToday = selected === new Date().getDay(), list = d.exercises;
+    const total = list.reduce((n, e) => n + e.sets, 0), made = list.reduce((n, e) => n + Math.min(e.sets, todaySets(slug(e.name)).length), 0);
+    const loading = !canEdit();
+    const top = weekStrip() + `<header class="hero" ${dayColor(selected)}><div class="gutter">
+      <div><p>${DAYS[selected]}${isToday ? ", hoje" : ""}</p><h1>${loading ? "Carregando" : esc(d.name || (list.length ? "Treino" : "Dia livre"))}</h1></div>
+      ${list.length && !loading ? `<div class="hero-foot"><span class="num">${made === total ? "Treino concluído" : `${made} de ${total} séries`}</span><button id="edit-day" data-act="edit">Editar treino</button></div>` : ""}</div></header>`;
+    if (loading) return page(top, "<p>Carregando seus treinos…</p>");
+
+    const examples = !ORDER.some(x => day(x).example) ? "" : `<div class="note"><p>Há treinos de exemplo na sua semana. Edite cada dia ou apague todos para montar os seus.</p>
+      <button class="btn" id="clear-examples" data-act="clear">${confirmClear ? "Confirmar: apagar exemplos" : "Apagar exemplos"}</button></div>`;
+    if (!list.length) {
+      const offer = APP && ORDER.every(x => !day(x).exercises.length);
+      return page(top, `${installNote()}<p>Monte um treino para ${DAYS[selected].toLowerCase()} ou deixe o dia para descansar.</p>
+        <div class="row"><button class="btn primary" id="edit-day" data-act="edit">Montar treino</button>
+        ${offer ? '<button class="btn" id="use-examples" data-act="examples">Usar treinos de exemplo</button>' : ""}</div>${examples}`);
+    }
+    const keys = list.map(e => slug(e.name));
+    let open = openKey;
+    if (open === undefined || (open !== null && !keys.includes(open))) {
+      const next = list.find(e => todaySets(slug(e.name)).length < e.sets);
+      open = next ? slug(next.name) : null;
+    }
+    const early = isToday ? "" : `<p class="small muted">Se você treinar agora, as séries serão salvas com a data de hoje, ${shortDate(today())}.</p>`;
+    // The list sits flush against the header unless a message comes first.
+    const flush = !early && !status();
+    return page(top, `${early}<div class="list" ${flush ? "" : 'style="margin-top:0"'}>${list.map(ex => exerciseCard(ex, open)).join("")}</div>${installNote()}${examples}`);
+  }
+
+  function exerciseCard(ex, open) {
+    const key = slug(ex.name), done = todaySets(key), prev = previous(key), isOpen = key === open, full = done.length >= ex.sets;
+    let html = `<section class="exercise ${isOpen ? "open" : ""}"><button class="summary" id="sum-${key}" data-act="open" data-v="${key}" data-open="${isOpen ? 1 : ""}" aria-expanded="${isOpen}">
+      <span><strong>${esc(ex.name)}</strong><span class="dots small muted">${Array.from({ length: ex.sets }, (_, i) => `<i class="${i < done.length ? "on" : ""}"></i>`).join("")}<span>${full ? "Concluído" : `${done.length} de ${ex.sets}`}</span></span></span>
+      <span class="load num"><span class="small muted">Última carga</span><b class="${prev ? "" : "none"}">${prev ? kg(top(prev.sets).kg) : "Sem registro"}</b></span></button>`;
+    if (isOpen) {
+      const v = draftFor(ex);
+      html += `<div class="panel"><p class="small muted num">Meta: ${ex.sets} × ${esc(ex.reps)}. Descanso: ${mmss(ex.rest)}.${prev ? `<br>Em ${shortDate(prev.date)}: ${prev.sets.map(setText).join(", ")}` : ""}</p>
+        ${stepper(key, "kg", "Carga (kg)", v.kg, 2.5, "decimal")}
+        <div>${rackHtml(number(v.kg), "", "rack-" + key)}<p class="small muted num" id="sum-of-${key}" style="margin-top:6px">${rackText(plates(number(v.kg)))}</p></div>
+        ${stepper(key, "reps", "Repetições", v.reps, 1, "numeric")}
+        ${formError ? `<p class="error" role="alert">${esc(formError)}</p>` : ""}
+        <button class="btn primary wide" id="log-${key}" data-act="log" data-v="${key}">Concluir série ${done.length + 1}</button>
+        <button class="btn link" id="rest-${key}" data-act="rest" data-v="${key}">Só iniciar descanso (${mmss(ex.rest)})</button>
+        ${done.length ? `<ol class="sets num">${done.map((s, i) => setRow(s, i, today())).join("")}</ol>` : ""}</div>`;
+    }
+    return html + "</section>";
+  }
+  const setRow = (s, i, date) => `<li><span class="muted">Série ${i + 1}</span><b>${setText(s)}</b><button class="btn link remove" id="del-${esc(s.id)}" data-act="remove-set" data-v="${esc(s.id)}" data-date="${date}" aria-label="Remover série ${i + 1}">Remover</button></li>`;
+  const stepper = (key, f, label, value, step, mode) => `<div class="field"><label for="${f}-${key}">${label}</label><div class="stepper ${f}">
+    <button id="${f}-minus-${key}" data-act="step" data-key="${key}" data-f="${f}" data-v="${-step}" aria-label="Diminuir ${label}">−</button>
+    <input id="${f}-${key}" data-draft="${key}" data-f="${f}" inputmode="${mode}" autocomplete="off" maxlength="6" placeholder="0" value="${esc(value)}">
+    <button id="${f}-plus-${key}" data-act="step" data-key="${key}" data-f="${f}" data-v="${step}" aria-label="Aumentar ${label}">+</button></div></div>`;
+
+  function editView() {
+    const names = [...new Set(ORDER.flatMap(d => day(d).exercises.map(e => e.name)))];
+    const input = (i, f, label, mode) => `<div class="field"><label for="e-${f}-${editing.exercises[i].id}">${label}</label><input class="input" id="e-${f}-${editing.exercises[i].id}" data-edit="${f}" data-i="${i}" inputmode="${mode}" autocomplete="off" maxlength="${f === "name" ? 60 : 7}" ${f === "name" ? 'list="names"' : ""} value="${esc(editing.exercises[i][f])}"></div>`;
+    return page(`<header class="hero" ${dayColor(editing.wd)}><div class="gutter"><div><p>${DAYS[editing.wd]}</p><h1>Editar treino</h1></div></div></header>`,
+      `<div class="field"><label for="day-name">Nome do treino</label><input class="input" id="day-name" data-edit="dayName" maxlength="50" placeholder="Ex.: Peito e tríceps" value="${esc(editing.name)}"></div>
+      <p class="small muted">As cargas são guardadas pelo nome do exercício. Use o mesmo nome quando ele aparecer em mais de um dia.</p>
+      <datalist id="names">${names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist>
+      <div class="editlist">${editing.exercises.map((ex, i) => `<section class="edit">${input(i, "name", "Exercício", "text")}
+        <div class="three">${input(i, "sets", "Séries", "numeric")}${input(i, "reps", "Repetições", "text")}${input(i, "rest", "Descanso (s)", "numeric")}</div>
+        <div class="row"><button class="btn" id="up-${ex.id}" data-act="move" data-i="${i}" data-v="-1" ${i === 0 ? "disabled" : ""}>Subir</button>
+        <button class="btn" id="down-${ex.id}" data-act="move" data-i="${i}" data-v="1" ${i === editing.exercises.length - 1 ? "disabled" : ""}>Descer</button>
+        <button class="btn link remove" id="rm-${ex.id}" data-act="remove-ex" data-i="${i}">Remover</button></div></section>`).join("")}</div>
+      <div><button class="btn" id="add-ex" data-act="add">Adicionar exercício</button></div>
+      ${formError ? `<p class="error" role="alert">${esc(formError)}</p>` : ""}
+      <div class="row"><button class="btn primary" id="save-day" data-act="save">Salvar treino</button><button class="btn link" id="cancel-day" data-act="cancel">Cancelar</button></div>`);
+  }
+
+  function loadsView() {
+    const map = new Map();
+    for (const d of dates()) for (const s of live(d)) {
+      if (!map.has(s.key)) map.set(s.key, { name: s.name, days: [] });
+      const item = map.get(s.key);
+      if (item.days.at(-1)?.date !== d) item.days.push({ date: d, sets: [] });
+      item.days.at(-1).sets.push(s);
+    }
+    const rows = [...map].sort((a, b) => a[1].name.localeCompare(b[1].name, "pt-BR"));
+    const band = titleBand("Cargas", "A maior carga do seu último treino de cada exercício, somada em anilhas.");
+    if (!rows.length) return page(band, `<p>${sessionsReady || localOnly ? "Conclua uma série na tela Treino e a carga aparece aqui." : "Carregando suas cargas…"}</p>`);
+    return page(band, `<div class="list">${rows.map(([key, x]) => {
+      const last = x.days[0], isOpen = openLoad === key, best = top(last.sets);
+      return `<section class="exercise"><button class="summary" id="load-${key}" data-act="load" data-v="${key}" aria-expanded="${isOpen}"><span><strong>${esc(x.name)}</strong><span class="small muted">${shortDate(last.date)}</span></span><span class="load num"><b>${kg(best.kg)}</b></span></button>
+      ${best.kg > 0 ? rackHtml(best.kg, "mini") : ""}
+      ${isOpen ? `<div class="panel num"><p>Recorde: <strong>${setText(top(x.days.flatMap(d => d.sets)))}</strong></p>${x.days.slice(0, 10).map(d => `<p class="small"><span class="muted">${shortDate(d.date)}:</span> ${d.sets.map(setText).join(", ")}</p>`).join("")}</div>` : ""}</section>`;
+    }).join("")}</div>`);
+  }
+
+  function backupView() {
+    if (!APP) return "";
+    return `<section class="note"><h2>Cópia de segurança</h2><p>Seus treinos ficam só neste celular. Salve uma cópia de vez em quando para não perder seus registros ou para trocar de aparelho.</p>
+      <div class="row"><button class="btn primary" id="backup" data-act="backup">Salvar cópia</button><button class="btn" id="restore" data-act="restore">Restaurar cópia</button></div>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      <p class="small" role="status">${esc(backupMessage)}</p></section>`;
+  }
+
+  function historyView() {
+    const all = dates();
+    const band = titleBand("Histórico", all.length ? `${all.length} ${all.length === 1 ? "dia de treino registrado" : "dias de treino registrados"}` : "Seus treinos, por data.");
+    if (!all.length) return page(band, `<p>${sessionsReady || localOnly ? "Conclua sua primeira série e o treino aparece aqui." : "Carregando seu histórico…"}</p>${backupView()}`);
+    return page(band, all.slice(0, 60).map(d => {
+      const groups = new Map(), when = asDate(d);
+      for (const s of live(d)) { if (!groups.has(s.key)) groups.set(s.key, []); groups.get(s.key).push(s); }
+      return `<section class="entry"><div class="date num" ${dayColor(when.getDay())} role="img" aria-label="${longDate(d)}"><span>${SHORT[when.getDay()]}</span><b>${when.getDate()}</b><span>${when.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</span></div>
+        <div class="groups"><h2>${esc(sessions[d].title || "Treino")}</h2>
+        ${[...groups.values()].map(g => `<div class="group"><strong>${esc(g[0].name)}</strong><ol class="sets num">${g.map((s, i) => setRow(s, i, d)).join("")}</ol></div>`).join("")}</div></section>`;
+    }).join("") + (all.length > 60 ? '<p class="small muted">Esta tela mostra seus 60 treinos mais recentes.</p>' : "") + backupView());
+  }
+
+  /* ---------- Installable app: install prompt and backup file ---------- */
+  let installEvent = null, backupMessage = "";
+  const installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if (APP) {
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; softRender(); });
+    window.addEventListener("appinstalled", () => { installEvent = null; softRender(); });
+  }
+  async function saveBackup() {
+    const name = `ficha-de-treino-${today()}.json`;
+    const file = new File([JSON.stringify({ app: "ficha-de-treino", version: 1, plan, sessions })], name, { type: "application/json" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  // A backup is a file from outside the app, so every field is checked and rebuilt.
+  const stamp = u => Number.isFinite(u) ? Math.min(Math.max(u, 0), Date.now()) : 0;
+  const text = (v, max) => String(v ?? "").trim().slice(0, max);
+  function cleanBackup(raw) {
+    if (raw?.app !== "ficha-de-treino" || raw.version !== 1) throw new Error("not a backup");
+    const out = { plan: { days: {} }, sessions: {} };
+    for (let i = 0; i < 7; i++) {
+      const d = raw.plan?.days?.["d" + i];
+      if (!d || !Array.isArray(d.exercises)) continue;
+      const seen = new Set(), exercises = [];
+      for (const e of d.exercises) {
+        const name = text(e?.name, 60), key = slug(name), sets = Number(e?.sets), rest = Number(e?.rest), reps = text(e?.reps, 7);
+        if (!key || seen.has(key) || !(Number.isInteger(sets) && sets >= 1 && sets <= 20) || !(Number.isInteger(rest) && rest >= 5 && rest <= 1800) || !(parseInt(reps, 10) >= 1)) continue;
+        seen.add(key);
+        exercises.push({ id: uid(), name, sets, reps, rest });
+      }
+      out.plan.days["d" + i] = { name: text(d.name, 50), exercises, u: stamp(d.u), ...(d.example === true ? { example: true } : {}) };
+    }
+    for (const [date, s] of Object.entries(raw.sessions || {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(asDate(date)) || !s?.sets) continue;
+      const sets = {};
+      for (const [id, x] of Object.entries(s.sets)) {
+        const name = text(x?.name, 60), key = slug(name), load = Number(x?.kg), reps = Number(x?.reps);
+        if (!/^[a-z0-9]{1,40}$/i.test(id) || !key || !(load >= 0 && load <= 2000) || !(Number.isInteger(reps) && reps >= 1 && reps <= 999)) continue;
+        sets[id] = { key, name, kg: load, reps, t: stamp(x.t), u: stamp(x.u), ...(x.del === true ? { del: true } : {}) };
+      }
+      if (Object.keys(sets).length) out.sessions[date] = { date, title: text(s.title, 50) || "Treino", sets };
+    }
+    return out;
+  }
+  document.addEventListener("change", async e => {
+    if (e.target.id !== "restore-file" || !e.target.files[0]) return;
+    try {
+      const data = cleanBackup(JSON.parse(await e.target.files[0].text()));
+      absorb(data);
+      backupMessage = mirror() ? "Cópia restaurada. Onde havia diferença, ficou a edição mais recente." : "A cópia foi aberta, mas este navegador não deixou salvar.";
+    } catch {
+      backupMessage = "Este arquivo não é uma cópia da Ficha de Treino. Escolha o arquivo .json que você salvou pelo app.";
+    }
+    render();
+  });
+
+  /* ---------- Rest timer: based on the end time, so it stays right after the app is in the background ---------- */
+  let timer = read("rest-timer"), ticker, audio, wakeLock;
+  if (!timer || typeof timer.end !== "number" || !(timer.total > 0) || typeof timer.next !== "string" || Date.now() - timer.end > 600000) timer = null;
+  function unlockAudio() {
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume().catch(() => {});
+    } catch { /* no audio here */ }
+  }
+  function beep() {
+    try { navigator.vibrate?.([250, 120, 250]); } catch { /* not allowed */ }
+    if (!audio || audio.state !== "running") return;
+    for (let i = 0; i < 3; i++) {
+      const at = audio.currentTime + i * 0.35, o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.35, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+      o.connect(g).connect(audio.destination);
+      o.start(at); o.stop(at + 0.26);
+    }
+  }
+  async function keepAwake() {
+    if (!timer || timer.rang || wakeLock || document.hidden) return;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (!timer || timer.rang) { lock.release().catch(() => {}); return; }
+      wakeLock = lock;
+      lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+    } catch { /* the screen may turn off */ }
+  }
+  function letSleep() { wakeLock?.release().catch(() => {}); wakeLock = null; }
+  function startRest(seconds, next) {
+    unlockAudio();
+    timer = { end: Date.now() + seconds * 1000, total: seconds, next, rang: false, big: read("rest-small") !== true };
+    write("rest-timer", timer);
+    runTimer();
+    sizeTimer(true);
+  }
+  function sizeTimer(focus) {
+    const big = !!timer?.big;
+    $("timer").classList.toggle("big", big);
+    $("t-max").disabled = big;
+    app.inert = $("nav").inert = $("toast").inert = big;
+    document.documentElement.style.overflow = big ? "hidden" : "";
+    if (focus && big) $("t-min").focus({ preventScroll: true });
+  }
+  function stopRest() {
+    timer = null;
+    erase("rest-timer");
+    clearInterval(ticker);
+    letSleep();
+    $("timer").hidden = true;
+    sizeTimer();
+    (app.querySelector(".open .btn.primary") || $("tab-treino")).focus({ preventScroll: true });
+  }
+  function runTimer() {
+    clearInterval(ticker);
+    if (!timer) return;
+    ticker = setInterval(tick, 250);
+    keepAwake();
+    tick();
+  }
+  function tick() {
+    if (!timer) return;
+    const left = Math.max(0, Math.ceil((timer.end - Date.now()) / 1000));
+    $("timer").hidden = false;
+    $("clock").textContent = left ? mmss(left) : "Hora da série";
+    $("timer").classList.toggle("over", !left);
+    $("timer").style.setProperty("--left", left ? Math.min(1, Math.max(0, (timer.end - Date.now()) / (timer.total * 1000))) : 1);
+    $("timer-name").textContent = timer.next;
+    $("t-minus").hidden = !left;
+    $("t-plus").hidden = !left;
+    $("t-stop").textContent = left ? "Pular" : "Fechar";
+    if (!left) {
+      clearInterval(ticker);
+      if (!timer.rang) { timer.rang = true; write("rest-timer", timer); beep(); }
+      letSleep();
+    }
+  }
+
+  /* ---------- Actions ---------- */
+  function showUndo(date, id) {
+    undoSet = { date, id };
+    $("toast-text").textContent = "Série removida";
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $("toast").hidden = true; undoSet = null; }, 7000);
+  }
+  function markSet(date, id, del) {
+    const s = sessions[date]?.sets[id];
+    if (!s) return;
+    const copy = { ...s, del, u: Date.now() };
+    sessions[date] = { ...sessions[date], sets: { ...sessions[date].sets, [id]: copy } };
+    changed(date);
+  }
+  const findEx = key => day(selected).exercises.find(e => slug(e.name) === key);
+  function nextUp(ex) {
+    const made = todaySets(slug(ex.name)).length;
+    if (made < ex.sets) return `A seguir: ${ex.name}, série ${made + 1} de ${ex.sets}`;
+    const next = day(selected).exercises.find(e => todaySets(slug(e.name)).length < e.sets);
+    return next ? `A seguir: ${next.name}` : "";
+  }
+  const blank = () => ({ id: uid(), name: "", sets: "3", reps: "10", rest: "90" });
+
+  const actions = {
+    tab(b) { tab = b.dataset.v; formError = ""; window.scrollTo(0, 0); },
+    day(b) { selected = Number(b.dataset.v); openKey = undefined; formError = ""; confirmClear = false; },
+    open(b) { openKey = b.dataset.open ? null : b.dataset.v; formError = ""; },
+    load(b) { openLoad = openLoad === b.dataset.v ? null : b.dataset.v; },
+    install() { installEvent?.prompt(); installEvent = null; },
+    "hide-install"() { write("ficha-install-hidden", true); },
+    examples() {
+      plan = mergePlan(plan, { days: Object.fromEntries(Object.entries(APP.examples).map(([k, d]) => [k, { ...d, example: true, u: Date.now() }])) });
+      changed("plan");
+    },
+    backup() { saveBackup(); },
+    step(b) {
+      const { key, f } = b.dataset, ex = findEx(key);
+      if (!ex) return;
+      const v = { ...draftFor(ex) }, n = number(v[f] || 0);
+      v[f] = decimal(Math.min(f === "kg" ? 2000 : 999, Math.max(f === "reps" ? 1 : 0, (Number.isFinite(n) ? n : 0) + Number(b.dataset.v))));
+      drafts.set(key, v);
+      formError = "";
+    },
+    log(b) {
+      const key = b.dataset.v, ex = findEx(key);
+      if (!ex) return;
+      const v = draftFor(ex), load = v.kg.trim() === "" ? 0 : number(v.kg), reps = number(v.reps);
+      if (!(load >= 0 && load <= 2000)) { formError = "Informe uma carga entre 0 e 2000 kg."; return; }
+      if (!(Number.isInteger(reps) && reps >= 1 && reps <= 999)) { formError = "Informe as repetições com um número inteiro, de 1 a 999."; return; }
+      formError = "";
+      const date = today(), now = Date.now(), old = sessions[date] || { date, sets: {} };
+      sessions[date] = { ...old, date, title: day(selected).name || "Treino", sets: { ...old.sets, [uid()]: { key, name: ex.name, kg: load, reps, t: now, u: now } } };
+      drafts.delete(key);
+      openKey = todaySets(key).length >= ex.sets ? undefined : key;
+      changed(date);
+      const next = nextUp(ex);
+      if (next) startRest(ex.rest, next); else if (timer) stopRest();
+    },
+    rest(b) { const ex = findEx(b.dataset.v); if (ex) startRest(ex.rest, nextUp(ex) || ex.name); },
+    "remove-set"(b) { markSet(b.dataset.date, b.dataset.v, true); showUndo(b.dataset.date, b.dataset.v); },
+    undo() { if (undoSet) markSet(undoSet.date, undoSet.id, false); undoSet = null; $("toast").hidden = true; },
+    edit() {
+      const d = day(selected);
+      editing = { wd: selected, name: d.name, exercises: d.exercises.map(e => ({ ...e, sets: String(e.sets), rest: String(e.rest) })) };
+      if (!editing.exercises.length) editing.exercises.push(blank());
+      formError = "";
+      window.scrollTo(0, 0);
+    },
+    add() { editing.exercises.push(blank()); },
+    move(b) {
+      const i = Number(b.dataset.i), j = i + Number(b.dataset.v), x = editing.exercises;
+      if (x[i] && x[j]) [x[i], x[j]] = [x[j], x[i]];
+    },
+    "remove-ex"(b) { editing.exercises.splice(Number(b.dataset.i), 1); },
+    cancel() { editing = null; formError = ""; },
+    save() {
+      const seen = new Set(), out = [];
+      for (const e of editing.exercises) {
+        const name = e.name.trim(), key = slug(name), sets = number(e.sets), rest = number(e.rest), reps = String(e.reps).trim();
+        if (!key) { formError = "Dê um nome a cada exercício ou remova os que estão em branco."; return; }
+        if (seen.has(key)) { formError = `"${name}" está repetido neste dia. Deixe só um e aumente o número de séries.`; return; }
+        if (!(Number.isInteger(sets) && sets >= 1 && sets <= 20)) { formError = `Em "${name}", use de 1 a 20 séries.`; return; }
+        if (!(parseInt(reps, 10) >= 1)) { formError = `Em "${name}", informe as repetições, como 10 ou 8-12.`; return; }
+        if (!(Number.isInteger(rest) && rest >= 5 && rest <= 1800)) { formError = `Em "${name}", use um descanso de 5 a 1800 segundos.`; return; }
+        seen.add(key);
+        out.push({ id: e.id, name, sets, reps, rest });
+      }
+      plan = { days: { ...plan.days, ["d" + editing.wd]: { name: editing.name.trim(), exercises: out, u: Date.now() } } };
+      editing = null; formError = ""; openKey = undefined;
+      changed("plan");
+      window.scrollTo(0, 0);
+    },
+    clear() {
+      if (!confirmClear) { confirmClear = true; return; }
+      const days = { ...plan.days };
+      for (const k of Object.keys(days)) if (days[k].example) days[k] = { name: "", exercises: [], u: Date.now() };
+      plan = { days };
+      confirmClear = false;
+      changed("plan");
+    }
+  };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    const act = b.dataset.act;
+    if (act === "adjust") {
+      if (timer) { unlockAudio(); timer.end = Math.max(Date.now(), timer.end + Number(b.dataset.v) * 1000); timer.total = Math.max(timer.total, (timer.end - Date.now()) / 1000); write("rest-timer", timer); tick(); }
+      return;
+    }
+    if (act === "stop") { stopRest(); return; }
+    if (act === "size") {
+      if (timer) { timer.big = !!b.dataset.v; write("rest-small", !timer.big); write("rest-timer", timer); sizeTimer(true); if (!timer.big) $("t-max").focus({ preventScroll: true }); }
+      return;
+    }
+    if (act === "restore") { $("restore-file").click(); return; }
+    actions[act]?.(b);
+    render();
+    if (act === "step" && b.dataset.f === "kg") updateRack(b.dataset.key);
+    if (formError) app.querySelector(".error")?.scrollIntoView({ block: "center" });
+  });
+  document.addEventListener("input", e => {
+    const i = e.target;
+    if (i.dataset.draft) {
+      const ex = findEx(i.dataset.draft);
+      if (ex) drafts.set(i.dataset.draft, { ...draftFor(ex), [i.dataset.f]: i.value });
+      if (i.dataset.f === "kg") updateRack(i.dataset.draft);
+    } else if (i.dataset.edit && editing) {
+      if (i.dataset.edit === "dayName") editing.name = i.value;
+      else if (editing.exercises[i.dataset.i]) editing.exercises[i.dataset.i][i.dataset.edit] = i.value;
+    }
+  });
+  // Wait briefly after typing ends so a redraw never swallows the tap that moved focus.
+  document.addEventListener("focusout", () => setTimeout(() => { if (renderPending) softRender(); }, 400));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { runTimer(); flush(); softRender(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && timer?.big) $("t-min").click(); });
+  window.addEventListener("online", flush);
+  // Keep two open windows of the app in step, so neither overwrites the other.
+  window.addEventListener("storage", e => {
+    if (e.key !== storeKey || !e.newValue) return;
+    try { absorb(JSON.parse(e.newValue)); softRender(); } catch { /* ignore a broken copy */ }
+  });
+
+  /* ---------- Start ---------- */
+  async function start() {
+    runTimer();
+    sizeTimer();
+    let db = null, me = null;
+    try {
+      const use = window.claude?.use;
+      if (use) {
+        const [d, u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+        db = d;
+        me = u ? await u.id() : null;
+      }
+    } catch { /* continue on this device */ }
+    if (!db || !me) {
+      localOnly = true;
+      storeKey = "ficha-local";
+      absorb(read(storeKey));
+      render();
+      if (APP) navigator.storage?.persist?.().catch(() => {});
+      return;
+    }
+    storeKey = "ficha-" + me;
+    absorb(read(storeKey));
+    const offline = read("ficha-local");
+    if (offline) { absorb(offline); if (mirror()) erase("ficha-local"); }
+    render();
+
+    base = db.collection("data/users/" + me);
+    const slowTimer = setTimeout(() => { slow = true; softRender(); }, 10000);
+    const settled = () => {
+      if (planReady && sessionsReady) { clearTimeout(slowTimer); slow = false; flush(); }
+      mirror();
+      softRender();
+    };
+    const failed = () => {
+      clearTimeout(slowTimer);
+      saveError = "A conexão com a nuvem caiu. Suas mudanças ficam neste aparelho. Feche e abra o app para conectar de novo.";
+      localOnly = true;
+      softRender();
+    };
+    base.doc("plan").onSnapshot(s => {
+      if (s.exists) plan = mergePlan(plan, s.data());
+      if (!s.metadata.fromCache) planReady = true;
+      settled();
+    }, failed);
+    base.doc("log").collection("sessions").orderBy("date", "desc").limit(1000).onSnapshot(q => {
+      for (const s of q.docs) sessions[s.id] = mergeSession(sessions[s.id], s.data());
+      if (!q.metadata.fromCache) sessionsReady = true;
+      settled();
+    }, failed);
+  }
+  start();
+})();
+</script>
+
+</body>
+</html>
